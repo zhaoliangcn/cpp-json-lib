@@ -1,0 +1,46 @@
+# ── Build ──────────────────────────────────────────────────────────────────
+build/
+cmake-build-*/
+out/
+
+# ── IDE / Editors ──────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Compiled / generated ───────────────────────────────────────────────────
+*.o
+*.obj
+*.exe
+*.lib
+*.dll
+*.dylib
+*.so
+*.a
+*.cmake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+CTestTestfile.cmake
+compile_commands.json
+
+# ── Tooling ─────────────────────────────────────────────────────────────────
+.atomcode/
+.clangd/
+.cache/
+
+# ── Package / install ───────────────────────────────────────────────────────
+*.tar.gz
+*.tgz
+*.zip
+
+# ── Testing / coverage ──────────────────────────────────────────────────────
+*.gcda
+*.gcno
+*.gcov
+coverage/
