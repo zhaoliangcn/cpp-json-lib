@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdio>   // snprintf
 #include <cstring>
+#include <system_error>
 
 namespace atom {
 namespace json {
@@ -61,15 +62,23 @@ void Serializer::write_uint64(uint64_t u) {
 
 // -----------------------------------------------------------------------
 // GCC < 11 doesn't have std::to_chars for floating-point.
+//
+// 返回值必须是指向最后一个字符之后的指针：std::to_chars 不会写 '\0'，
+// 调用方若用 strlen 求长度就会读进未初始化的栈内存，把随机字节当数字输出
+// （曾观察到 0.1 被序列化成 "0.14.5"）。
 // -----------------------------------------------------------------------
 #if defined(__GNUC__) && __GNUC__ < 11 && !defined(__clang__)
-static void double_to_chars(char *buf, size_t size, double d) {
-    snprintf(buf, size, "%.17g", d);
+static const char *double_to_chars(char *buf, size_t size, double d) {
+    int n = snprintf(buf, size, "%.17g", d);
+    if (n < 0) return buf;
+    if (static_cast<size_t>(n) >= size) return buf + size - 1;
+    return buf + n;
 }
 #else
-static void double_to_chars(char *buf, size_t size, double d) {
+static const char *double_to_chars(char *buf, size_t size, double d) {
     auto [p, ec] = std::to_chars(buf, buf + size, d);
-    (void)ec;
+    if (ec != std::errc()) return buf;
+    return p;
 }
 #endif
 
@@ -83,8 +92,7 @@ void Serializer::write_double(double d) {
         return;
     }
     char buf[64];
-    double_to_chars(buf, sizeof(buf), d);
-    const char *end = buf + std::strlen(buf);
+    const char *end = double_to_chars(buf, sizeof(buf), d);
     // Ensure '.' is present so decoder treats it as a float
     bool has_dot_or_e = false;
     for (const char *q = buf; q < end; ++q) {
